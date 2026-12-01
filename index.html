@@ -1,9 +1,12 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inventory Management System</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#f1f5f9;color:#1e293b}
@@ -28,15 +31,77 @@ th{background:#173f67;color:white}
 .normal{color:#15803d;font-weight:bold}
 .delete-btn{background:#dc3545}
 footer{text-align:center;padding:20px;color:#64748b}
-.chat{position:fixed;bottom:15px;right:15px;width:320px;max-width:calc(100% - 25px);background:white;border-radius:14px;box-shadow:0 4px 20px #0003;overflow:hidden;z-index:999}
-.chat-head{background:#173f67;color:white;padding:15px;font-weight:bold}
-.chat-body{height:230px;padding:12px;overflow-y:auto;font-size:14px}
-.chat-body p{margin-bottom:12px;line-height:1.5}
-.chat-form{display:flex;gap:7px;padding:8px}
-.chat-form input{min-width:0;flex:1}
-@media(max-width:600px){header h1{font-size:23px}.container{padding:12px}.chat{width:285px}}
+
+/* CHAT ICON */
+.chat-toggle{
+position:fixed;
+bottom:20px;
+right:20px;
+width:60px;
+height:60px;
+border-radius:50%;
+background:#173f67;
+color:white;
+font-size:26px;
+box-shadow:0 4px 15px #0003;
+z-index:1000;
+}
+
+/* CHAT WINDOW */
+.chat{
+position:fixed;
+bottom:90px;
+right:15px;
+width:320px;
+max-width:calc(100% - 25px);
+background:white;
+border-radius:14px;
+box-shadow:0 4px 20px #0003;
+overflow:hidden;
+z-index:999;
+display:none;
+}
+
+.chat.open{display:block}
+
+.chat-head{
+background:#173f67;
+color:white;
+padding:15px;
+font-weight:bold;
+}
+
+.chat-body{
+height:250px;
+padding:12px;
+overflow-y:auto;
+font-size:14px;
+}
+
+.chat-body p{
+margin-bottom:12px;
+line-height:1.5;
+}
+
+.chat-form{
+display:flex;
+gap:7px;
+padding:8px;
+}
+
+.chat-form input{
+min-width:0;
+flex:1;
+}
+
+@media(max-width:600px){
+header h1{font-size:23px}
+.container{padding:12px}
+.chat{width:285px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -47,14 +112,30 @@ footer{text-align:center;padding:20px;color:#64748b}
 <div class="container">
 
 <div class="cards">
-<div class="card"><h3>Total Products</h3><p id="totalProducts">0</p></div>
-<div class="card"><h3>Total Stock</h3><p id="totalStock">0</p></div>
-<div class="card"><h3>Inventory Value</h3><p id="totalValue">Rs. 0</p></div>
-<div class="card"><h3>Low Stock</h3><p id="lowStock">0</p></div>
+<div class="card">
+<h3>Total Products</h3>
+<p id="totalProducts">0</p>
+</div>
+
+<div class="card">
+<h3>Total Stock</h3>
+<p id="totalStock">0</p>
+</div>
+
+<div class="card">
+<h3>Inventory Value</h3>
+<p id="totalValue">Rs. 0</p>
+</div>
+
+<div class="card">
+<h3>Low Stock</h3>
+<p id="lowStock">0</p>
+</div>
 </div>
 
 <div class="section">
 <h2>Add New Product</h2>
+
 <form id="productForm">
 <input id="productName" placeholder="Product Name" required>
 <input id="category" placeholder="Category" required>
@@ -66,15 +147,23 @@ footer{text-align:center;padding:20px;color:#64748b}
 
 <div class="section">
 <h2>Inventory Records</h2>
+
 <input id="search" class="search" placeholder="Search product or category...">
+
 <div class="table-wrap">
 <table>
 <thead>
 <tr>
-<th>ID</th><th>Product</th><th>Category</th>
-<th>Quantity</th><th>Price</th><th>Status</th><th>Action</th>
+<th>ID</th>
+<th>Product</th>
+<th>Category</th>
+<th>Quantity</th>
+<th>Price</th>
+<th>Status</th>
+<th>Action</th>
 </tr>
 </thead>
+
 <tbody id="productTable"></tbody>
 </table>
 </div>
@@ -82,18 +171,30 @@ footer{text-align:center;padding:20px;color:#64748b}
 
 </div>
 
-<footer>Inventory Management System | DBMS Project</footer>
+<footer>
+Inventory Management System | DBMS Project
+</footer>
 
-<div class="chat">
-<div class="chat-head">💬 Inventory Assistant</div>
+<!-- CHAT BUTTON -->
+<button id="chatToggle" class="chat-toggle" type="button">💬</button>
+
+<!-- CHAT WINDOW -->
+<div class="chat" id="chatBox">
+
+<div class="chat-head">
+💬 Inventory Assistant
+</div>
+
 <div class="chat-body" id="chatBody">
 <p><b>Assistant:</b> Hello! Welcome to your Inventory System.</p>
-<p>Ask me about stock, products, prices or low stock. You can also ask in Roman Urdu.</p>
+<p>Ask about products, stock, prices, low stock or help.</p>
 </div>
+
 <div class="chat-form">
 <input id="chatInput" placeholder="Ask about your inventory...">
 <button id="sendButton" type="button">Send</button>
 </div>
+
 </div>
 
 <script>
@@ -116,6 +217,7 @@ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
 }
 
 function updateDashboard(){
+
 document.getElementById("totalProducts").textContent=products.length;
 
 document.getElementById("totalStock").textContent=
@@ -129,6 +231,7 @@ products.filter(p=>Number(p.quantity)<=5).length;
 }
 
 function displayProducts(list=products){
+
 const table=document.getElementById("productTable");
 table.innerHTML="";
 
@@ -137,6 +240,7 @@ table.innerHTML='<tr><td colspan="7">No products found.</td></tr>';
 }
 
 list.forEach(p=>{
+
 const status=Number(p.quantity)<=5?
 '<span class="low">Low Stock</span>':
 '<span class="normal">Available</span>';
@@ -149,14 +253,19 @@ table.innerHTML+=`
 <td>${p.quantity}</td>
 <td>Rs. ${Number(p.price).toFixed(2)}</td>
 <td>${status}</td>
-<td><button class="delete-btn" onclick="deleteProduct(${p.id})">Delete</button></td>
+<td>
+<button class="delete-btn" onclick="deleteProduct(${p.id})">Delete</button>
+</td>
 </tr>`;
 });
 
 updateDashboard();
 }
 
+/* ADD PRODUCT */
+
 document.getElementById("productForm").addEventListener("submit",function(e){
+
 e.preventDefault();
 
 const name=document.getElementById("productName").value.trim();
@@ -182,25 +291,50 @@ displayProducts();
 this.reset();
 });
 
+/* DELETE PRODUCT */
+
 function deleteProduct(id){
+
 if(!confirm("Delete this product?"))return;
+
 products=products.filter(p=>p.id!==id);
+
 saveData();
 displayProducts();
 }
 
+/* SEARCH */
+
 document.getElementById("search").addEventListener("input",function(){
+
 const term=this.value.toLowerCase().trim();
+
 displayProducts(products.filter(p=>
 p.name.toLowerCase().includes(term)||
 p.category.toLowerCase().includes(term)
 ));
 });
 
+/* CHAT OPEN AND CLOSE */
+
+const chatToggle=document.getElementById("chatToggle");
+const chatBox=document.getElementById("chatBox");
+
+chatToggle.addEventListener("click",function(){
+
+chatBox.classList.toggle("open");
+
+chatToggle.textContent=
+chatBox.classList.contains("open")?"✖":"💬";
+});
+
+/* CHATBOT */
+
 function sendMessage(){
 
 const input=document.getElementById("chatInput");
 const original=input.value.trim();
+
 if(!original)return;
 
 const m=original.toLowerCase();
@@ -209,100 +343,144 @@ const chat=document.getElementById("chatBody");
 chat.innerHTML+=`<p><b>You:</b> ${escapeHTML(original)}</p>`;
 
 let reply="";
+
 const totalStock=products.reduce((s,p)=>s+Number(p.quantity),0);
+
 const totalValue=products.reduce((s,p)=>s+Number(p.quantity)*Number(p.price),0);
+
 const low=products.filter(p=>Number(p.quantity)<=5);
-const names=products.map(p=>p.name.toLowerCase());
 
 /* GREETINGS */
+
 if(/hello|hi\b|hey|salam|assalam|aoa|good morning|good evening/.test(m)){
-reply="Hello! Welcome to Inventory Management System. I can help you check products, stock, prices and inventory value.";
+
+reply="Hello! Welcome to Inventory Management System. Ask me about products, stock, prices or low stock.";
 }
 
-/* ROMAN URDU GENERAL PRODUCT QUESTIONS */
-else if(/bata|bta|tell|about|describe|maloom|information|info/.test(m)&&/product|inventory|saman|items/.test(m)){
+/* HELP */
+
+else if(/help|madad|kya kar|what can you do/.test(m)){
+
+reply="I can help you check products, total stock, low stock, inventory value, product prices and product lists. You can ask in English or simple Roman Urdu.";
+}
+
+/* GENERAL PRODUCT INFORMATION */
+
+else if(/product|products|inventory|saman|items/.test(m)&&
+/bata|bta|about|tell|list|show|maloom|information|info|dikha|kon|kya|what/.test(m)){
+
 reply=products.length?
-"Inventory mein "+products.length+" products hain: "+products.map(p=>p.name).join(", ")+". Aap quantity, price ya stock bhi pooch sakti hain.":
-"Abhi inventory mein koi product nahi. Pehle Add Product form se products add karein.";
+"Inventory mein "+products.length+" products hain: "+
+products.map(p=>p.name).join(", ")+".":
+"Abhi inventory mein koi product nahi. Pehle products add karein.";
 }
 
 /* LOW STOCK */
+
 else if(/low stock|kam stock|kam quantity|shortage|stock alert|khatam/.test(m)){
+
 reply=low.length?
-"Low stock products (5 ya us se kam): "+low.map(p=>p.name+" ("+p.quantity+")").join(", "):
+"Low stock products (5 ya us se kam): "+
+low.map(p=>p.name+" ("+p.quantity+")").join(", "):
 "Good news! Koi low stock product nahi hai.";
 }
 
 /* INVENTORY VALUE */
-else if(/inventory value|total value|total worth|total amount|kul qeemat|qeemat|worth|value/.test(m)){
+
+else if(/inventory value|total value|total worth|total amount|kul qeemat|qeemat|worth/.test(m)){
+
 reply="Total inventory value Rs. "+totalValue.toFixed(2);
 }
 
 /* PRODUCT COUNT */
+
 else if(/total product|kitne product|products count|product count|how many product/.test(m)){
+
 reply="Aapke inventory mein "+products.length+" different products hain.";
 }
 
 /* TOTAL STOCK */
+
 else if(/total stock|total quantity|kul stock|quantity|stock|kitna stock|kitne items/.test(m)){
+
 reply="Total stock quantity "+totalStock+" units hai.";
 }
 
-/* LIST */
+/* PRODUCT LIST */
+
 else if(/list|show|display|all product|products dikha|saman dikha/.test(m)){
+
 reply=products.length?
 "Products: "+products.map(p=>p.name+" (Qty "+p.quantity+")").join(", "):
 "Inventory empty hai. Pehle products add karein.";
 }
 
-/* SEARCH SPECIFIC NAME */
-else if(/find|search|price of|quantity of|details of|details|rate/.test(m)){
+/* PRODUCT SEARCH */
+
+else if(/find|search|price|details|rate|qeemat/.test(m)){
+
 const found=products.filter(p=>m.includes(p.name.toLowerCase()));
+
 reply=found.length?
-found.map(p=>p.name+": Quantity "+p.quantity+", Price Rs. "+Number(p.price).toFixed(2)+", Category "+p.category).join("; "):
-"Product ka naam inventory mein nahi mila. Product ka exact naam likhein.";
+found.map(p=>p.name+
+": Quantity "+p.quantity+
+", Price Rs. "+Number(p.price).toFixed(2)+
+", Category "+p.category).join("; "):
+"Product ka exact naam likhein ya Search box mein product dhoondein.";
 }
 
 /* ADD */
-else if(/add|new product|product add/.test(m)){
+
+else if(/add|new product/.test(m)){
+
 reply="Product add karne ke liye Product Name, Category, Quantity aur Price fill karein aur Add Product button dabayein.";
 }
 
 /* DELETE */
+
 else if(/delete|remove|hata|nikal/.test(m)){
+
 reply="Product delete karne ke liye Inventory Records mein us product ke samne Delete button dabayein.";
 }
 
-/* HELP */
-else if(/help|madad|kya kar/.test(m)){
-reply="Main products ki list, total stock, low stock, total value, product price, search, add aur delete ke tareeqe mein madad kar sakta hoon. Aap Roman Urdu ya English mein pooch sakti hain.";
-}
-
 /* THANKS */
+
 else if(/thank|shukriya/.test(m)){
+
 reply="You're welcome! Inventory manage karne mein main aapki madad ke liye yahan hoon.";
 }
 
 /* DEFAULT */
+
 else{
-reply="Maaf kijiye, main samajh nahi saka. Aap pooch sakti hain: total stock, low stock, products list, inventory value, ya help.";
+
+reply="Maaf kijiye, main samajh nahi saka. Aap Help, Total Stock, Low Stock, Product List ya Inventory Value pooch sakti hain.";
 }
 
 chat.innerHTML+=`<p><b>Assistant:</b> ${escapeHTML(reply)}</p>`;
+
 chat.scrollTop=chat.scrollHeight;
 input.value="";
 }
 
+/* SEND BUTTON */
+
 document.getElementById("sendButton").addEventListener("click",sendMessage);
 
+/* ENTER BUTTON */
+
 document.getElementById("chatInput").addEventListener("keydown",function(e){
+
 if(e.key==="Enter"){
 e.preventDefault();
 sendMessage();
 }
 });
 
+/* START */
+
 displayProducts();
+
 </script>
 </body>
 </html>
